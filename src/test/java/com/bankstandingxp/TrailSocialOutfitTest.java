@@ -80,8 +80,8 @@ public class TrailSocialOutfitTest
 	public void theOutfitIsFiveTimesTheXpAndStaysUnderTheServerCap()
 	{
 		assertEquals(5, TrailSocialOutfit.XP_MULTIPLIER);
-		// the leaderboard rejects growth above 2250 xp/hour (MAX_XP_PER_HOUR in bankstanding.js)
-		assertTrue(300 * TrailSocialOutfit.XP_MULTIPLIER < 2250);
+		// the leaderboard rejects growth above 4050 xp/hour (MAX_XP_PER_HOUR in bankstanding.js); XpScalingTest checks the top rate
+		assertTrue(300 * TrailSocialOutfit.XP_MULTIPLIER < 4050);
 	}
 
 	@Test
@@ -100,6 +100,14 @@ public class TrailSocialOutfitTest
 		assertEquals("a partial outfit gets nothing", 1, TrailSocialOutfit.xpMultiplier(partial::contains));
 		partial.add(ring);
 		assertEquals("a partial outfit plus the ring is still just 5x", 5, TrailSocialOutfit.xpMultiplier(partial::contains));
+	}
+
+	@Test
+	public void onlyTheRingCountsTowardTheBonusInPlaceOfTheCane()
+	{
+		assertTrue(TrailSocialOutfit.countsTowardBonus(wearing(TrailSocialOutfit.RING_OF_VISIBILITY)::contains));
+		assertFalse(TrailSocialOutfit.countsTowardBonus(id -> false));
+		assertFalse(TrailSocialOutfit.countsTowardBonus(wearing(TrailSocialOutfit.PIECES)::contains));
 	}
 
 	@Test

@@ -46,6 +46,7 @@ class BankstandingXPPanel extends PluginPanel
 	private final JLabel geTimeInValue = new JLabel();
 	private final JLabel geTimeOutValue = new JLabel();
 	private final JLabel distanceValue = new JLabel();
+	private final JLabel xpBonusValue = new JLabel();
 	private final JLabel leaderboardStatusValue = new JLabel();
 	private final JPanel eventsContainer = new JPanel();
 
@@ -152,6 +153,7 @@ class BankstandingXPPanel extends PluginPanel
 		statsPanel.add(statRow(geTimeInValue));
 		statsPanel.add(statRow(geTimeOutValue));
 		statsPanel.add(statRow(distanceValue));
+		statsPanel.add(statRow(xpBonusValue));
 		statsPanel.add(Box.createVerticalStrut(6));
 		statsPanel.add(statRow(leaderboardStatusValue));
 
@@ -206,6 +208,7 @@ class BankstandingXPPanel extends PluginPanel
 		update(0L, BankstandingStatus.NOT_LOGGED_IN);
 		updateStats(0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 		updateDistance(0, config.showDistance(), config.distanceUnit());
+		updateXpBonus(0, config.showXpBonus());
 		updateSyncStatus("Leaderboard: off", Color.GRAY);
 		updateEvents(List.of());
 	}
@@ -257,6 +260,13 @@ class BankstandingXPPanel extends PluginPanel
 	{
 		distanceValue.setVisible(show);
 		distanceValue.setText(wrap("Walked: " + Distance.format(tilesWalked, unit)));
+	}
+
+	void updateXpBonus(double bonus, boolean show)
+	{
+		xpBonusValue.setVisible(show);
+		xpBonusValue.setText(wrap(String.format("Cane XP bonus: +%.2fx (up to +%.0fx at %,.0f hours)",
+			bonus, XpScaling.MAX_BONUS, XpScaling.FULL_SCALE_HOURS)));
 	}
 
 	void updateSyncStatus(String text, Color color)

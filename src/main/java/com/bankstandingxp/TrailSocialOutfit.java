@@ -48,6 +48,12 @@ final class TrailSocialOutfit
 		return isComplete(wearing) || wearing.test(RING_OF_VISIBILITY) ? XP_MULTIPLIER : 1;
 	}
 
+	/** Whether what is worn makes time count toward the cane-time XP bonus when the cane itself is not worn. */
+	static boolean countsTowardBonus(IntPredicate wearing)
+	{
+		return wearing.test(RING_OF_VISIBILITY);
+	}
+
 	/** @param wearing whether an item id is currently equipped */
 	static boolean isComplete(IntPredicate wearing)
 	{

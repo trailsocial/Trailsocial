@@ -66,6 +66,12 @@ public class BankstandingXPConfigTest
 	}
 
 	@Test
+	public void theCaneBonusShowsInTheSidebarByDefault()
+	{
+		assertTrue(config.showXpBonus());
+	}
+
+	@Test
 	public void theNewOptionalLinesStartHidden()
 	{
 		assertFalse(config.bsHours());

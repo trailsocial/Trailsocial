@@ -9,6 +9,9 @@ A RuneLite plugin for the most optimal gaming gamers
   5x the Bankstanding XP: Top hat & monocle, Trailblazer cane, Briefcase, Twisted coat (t1), Twisted
   trousers (t1), Clue hunter cloak and Cat training medal (any other slot can hold anything)
 - Clan Hall stats - balloons burst, gilded chains picked up, wealth looted, time spent sitting
+- Cane XP bonus - the longer you hold the Trailblazer cane, the more Bankstanding XP you earn: up to +4x extra
+  (5x in total) after 1000 hours of holding it, rising steadily from nothing. It adds to the full-outfit 5x, so the
+  top rate is 9x. The sidebar shows your bonus (switch it off under **Interface**)
 - Death counter (every death, wherever it happens)
 - Distance walked - counts every tile you walk or run (not teleports) and shows it as miles or kilometres, taking a
   tile as one metre; switch it on or off and pick the unit under **Interface** in the settings (it can also show in

@@ -264,6 +264,8 @@ public class BankstandingXPPlugin extends Plugin
 	private long bossDeaths = 0;
 	private long gnomesKilled = 0;
 	private double caneHeldSeconds = 0;
+	// Time that counts toward the XP bonus in place of holding the cane. Kept on this computer only.
+	private double heldBonusSeconds = 0;
 	private long tilesWalked = 0;
 	private boolean distanceDirty = false;
 	private int distanceTicks = 0;
@@ -297,6 +299,7 @@ public class BankstandingXPPlugin extends Plugin
 		bankstandingSeconds = 0;
 		secondsInGe = 0;
 		secondsOutsideGe = 0;
+		heldBonusSeconds = 0;
 		tilesWalked = 0;
 		distanceDirty = false;
 		xpDrops.reset();
@@ -721,7 +724,7 @@ public class BankstandingXPPlugin extends Plugin
 			SwingUtilities.invokeLater(() -> panel.setOverlaySelected(config.showOverlay()));
 		}
 
-		if ("showDistance".equals(event.getKey()) || "distanceUnit".equals(event.getKey()))
+		if ("showDistance".equals(event.getKey()) || "distanceUnit".equals(event.getKey()) || "showXpBonus".equals(event.getKey()))
 		{
 			refreshPanel();
 		}
@@ -849,11 +852,16 @@ public class BankstandingXPPlugin extends Plugin
 		bossEngagement.tick(fightingBoss || isBossTargeting(player));
 
 		ItemContainer equipment = client.getItemContainer(InventoryID.WORN);
-		int xpMultiplier = equipment == null ? 1 : TrailSocialOutfit.xpMultiplier(equipment::contains);
+		int baseMultiplier = equipment == null ? 1 : TrailSocialOutfit.xpMultiplier(equipment::contains);
 		if (equipment != null && equipment.contains(TRAILBLAZER_CANE_ITEM_ID))
 		{
 			caneHeldSeconds += SECONDS_PER_TICK;
 		}
+		else if (equipment != null && TrailSocialOutfit.countsTowardBonus(equipment::contains))
+		{
+			heldBonusSeconds += SECONDS_PER_TICK;
+		}
+		double xpMultiplier = XpScaling.multiplier(baseMultiplier, caneHeldSeconds + heldBonusSeconds);
 
 		nearBank = isNearBank(player);
 
@@ -1287,10 +1295,13 @@ public class BankstandingXPPlugin extends Plugin
 		long displaySecondsOutsideGe = (long) Math.floor(secondsOutsideGe);
 		List<TrailSocialEvent> displayEvents = recentEvents;
 		long displayTiles = tilesWalked;
+		double displayBonus = XpScaling.bonus(caneHeldSeconds);
+		boolean displayShowBonus = config.showXpBonus();
 		boolean displayDistance = config.showDistance();
 		DistanceUnit displayUnit = config.distanceUnit();
 		SwingUtilities.invokeLater(() -> {
 			panel.updateDistance(displayTiles, displayDistance, displayUnit);
+			panel.updateXpBonus(displayBonus, displayShowBonus);
 			panel.update(displayXp, displayStatus);
 			panel.updateStats(displayBankstandingSeconds, displayClanHallWealth, displayBalloonsPopped,
 				displayGildedChains, displaySittingSeconds, displayBossDeaths, displayGnomesKilled, displayCaneHeldSeconds,
@@ -1419,6 +1430,7 @@ public class BankstandingXPPlugin extends Plugin
 		caneHeldSeconds = parseDoubleConfig(accountKey("caneHeld", currentAccountHash));
 		secondsInGe = parseDoubleConfig(accountKey("geTimeIn", currentAccountHash));
 		secondsOutsideGe = parseDoubleConfig(accountKey("geTimeOut", currentAccountHash));
+		heldBonusSeconds = parseDoubleConfig(accountKey("heldBonus", currentAccountHash));
 		tilesWalked = parseLongConfig(accountKey("tilesWalked", currentAccountHash));
 		distanceDirty = false;
 
@@ -1490,6 +1502,7 @@ public class BankstandingXPPlugin extends Plugin
 		configManager.setConfiguration(BankstandingXPConfig.GROUP, accountKey("caneHeld", currentAccountHash), Double.toString(caneHeldSeconds));
 		configManager.setConfiguration(BankstandingXPConfig.GROUP, accountKey("geTimeIn", currentAccountHash), Double.toString(secondsInGe));
 		configManager.setConfiguration(BankstandingXPConfig.GROUP, accountKey("geTimeOut", currentAccountHash), Double.toString(secondsOutsideGe));
+		configManager.setConfiguration(BankstandingXPConfig.GROUP, accountKey("heldBonus", currentAccountHash), Double.toString(heldBonusSeconds));
 		configManager.setConfiguration(BankstandingXPConfig.GROUP, accountKey("tilesWalked", currentAccountHash), Long.toString(tilesWalked));
 	}
 

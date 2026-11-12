@@ -105,6 +105,18 @@ public interface BankstandingXPConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "showXpBonus",
+		name = "Cane XP bonus",
+		description = "Show your Bankstanding XP bonus from time spent holding the Trailblazer cane in the sidebar",
+		section = interfaceSection,
+		position = 44
+	)
+	default boolean showXpBonus()
+	{
+		return true;
+	}
+
+	@ConfigItem(
 		keyName = "distanceUnit",
 		name = "Distance unit",
 		description = "Show the distance walked in miles or kilometres",
