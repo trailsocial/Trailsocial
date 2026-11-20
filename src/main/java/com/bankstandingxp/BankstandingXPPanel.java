@@ -24,6 +24,7 @@ import javax.swing.SwingConstants;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.PluginPanel;
+import org.apache.commons.text.StringEscapeUtils;
 
 class BankstandingXPPanel extends PluginPanel
 {
@@ -328,9 +329,10 @@ class BankstandingXPPanel extends PluginPanel
 		eventsContainer.repaint();
 	}
 
-	private static String wrap(String text)
+	static String wrap(String text)
 	{
-		return "<html><div style='width:150px'>" + text + "</div></html>";
+		// the text can come from the server (event titles, places, sync messages), so it is escaped before it goes into HTML
+		return "<html><div style='width:150px'>" + StringEscapeUtils.escapeHtml4(text) + "</div></html>";
 	}
 
 	private static String formatDuration(long totalSeconds)
