@@ -15,8 +15,8 @@ import net.runelite.client.ui.overlay.OverlayUtil;
 public class BankstandingHeadOverlay extends Overlay
 {
 	private static final Color COLOR = new Color(255, 215, 0);
-	/** How far above the top of the character the text starts, so it clears chat bubbles and the overhead icons. */
-	private static final int HEIGHT_OFFSET = 40;
+	/** How far above the top of the character the text starts, so it clears the player name, chat bubbles and the overhead icons. */
+	private static final int HEIGHT_OFFSET = 80;
 
 	private final BankstandingXPPlugin plugin;
 
