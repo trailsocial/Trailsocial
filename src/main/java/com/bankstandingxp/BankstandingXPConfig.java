@@ -117,6 +117,30 @@ public interface BankstandingXPConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "showHeadLevels",
+		name = "Levels above players",
+		description = "Show the Bankstanding level above the head of everyone who uses this plugin, you included",
+		section = interfaceSection,
+		position = 46
+	)
+	default boolean showHeadLevels()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "headLevelsOnlyAtBank",
+		name = "Levels above players: only at banks",
+		description = "Only show them at a bank or the Grand Exchange. Turn off to show them everywhere",
+		section = interfaceSection,
+		position = 47
+	)
+	default boolean headLevelsOnlyAtBank()
+	{
+		return true;
+	}
+
+	@ConfigItem(
 		keyName = "distanceUnit",
 		name = "Distance unit",
 		description = "Show the distance walked in miles or kilometres",

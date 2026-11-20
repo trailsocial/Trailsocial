@@ -166,6 +166,9 @@ public class BankstandingXPPlugin extends Plugin
 	private ClanHallStatsOverlay clanHallOverlay;
 
 	@Inject
+	private BankstandingHeadOverlay headOverlay;
+
+	@Inject
 	private BankstandingXPConfig config;
 
 	@Inject
@@ -220,6 +223,8 @@ public class BankstandingXPPlugin extends Plugin
 	private LeaderboardSync.Board boardCache;
 	private long boardFetchedAtMs = 0;
 	private boolean boardFetching = false;
+	// When the board was last asked for on behalf of the levels above heads, whether or not that worked.
+	private long boardAttemptedAtMs = 0;
 	private final List<PendingLookup> pendingLookups = new ArrayList<>();
 
 	private static final class PendingLookup
@@ -319,6 +324,7 @@ public class BankstandingXPPlugin extends Plugin
 		overlayManager.add(clanHallOverlay);
 		overlayManager.add(bossRaidOverlay);
 		overlayManager.add(eventSplashOverlay);
+		overlayManager.add(headOverlay);
 
 		BufferedImage logoImage = ImageUtil.loadImageResource(getClass(), "logo.png");
 		panel = new BankstandingXPPanel(config, logoImage, BANK_RADIUS, IDLE_THRESHOLD_SECONDS, this::onOverlayToggle, this::resetXp);
@@ -381,6 +387,7 @@ public class BankstandingXPPlugin extends Plugin
 		overlayManager.remove(clanHallOverlay);
 		overlayManager.remove(bossRaidOverlay);
 		overlayManager.remove(eventSplashOverlay);
+		overlayManager.remove(headOverlay);
 		clientToolbar.removeNavigation(navButton);
 		panel = null;
 		navButton = null;
@@ -864,6 +871,7 @@ public class BankstandingXPPlugin extends Plugin
 		double xpMultiplier = XpScaling.multiplier(baseMultiplier, caneHeldSeconds + heldBonusSeconds);
 
 		nearBank = isNearBank(player);
+		fetchBoardForHeads();
 
 		// The Grand Exchange is packed with clerks/booths, so players are
 		// expected to wander between them - don't require standing still
@@ -1353,6 +1361,48 @@ public class BankstandingXPPlugin extends Plugin
 	boolean isNearBank()
 	{
 		return nearBank;
+	}
+
+	// Levels above heads: whether to draw them right now (switched on, and at a bank / the GE unless set to always).
+	boolean showHeadLevelsNow()
+	{
+		return client.getGameState() == GameState.LOGGED_IN
+			&& HeadLevels.shouldShow(config.showHeadLevels(), config.headLevelsOnlyAtBank(), nearBank, inGrandExchange);
+	}
+
+	Iterable<? extends Player> getVisiblePlayers()
+	{
+		return client.getTopLevelWorldView().players();
+	}
+
+	// The Bankstanding level to show above this player, or -1 if they don't use the plugin (aren't on the leaderboard).
+	int headLevel(Player player)
+	{
+		if (player == client.getLocalPlayer())
+		{
+			return BankstandingXP.getLevelForXp((long) Math.floor(xp));
+		}
+		LeaderboardSync.Board board = boardCache;
+		LeaderboardSync.BoardRow row = board == null || player.getName() == null ? null : board.find(player.getName());
+		return row == null ? -1 : row.level;
+	}
+
+	// Client thread, every tick: keep the public board fresh (at most once a minute) while levels are being shown.
+	private void fetchBoardForHeads()
+	{
+		LeaderboardSync sync = leaderboard;
+		if (sync == null || boardFetching || !showHeadLevelsNow())
+		{
+			return;
+		}
+		long now = System.currentTimeMillis();
+		if ((boardCache != null && now - boardFetchedAtMs < BOARD_TTL_MS) || now - boardAttemptedAtMs < BOARD_TTL_MS)
+		{
+			return;
+		}
+		boardAttemptedAtMs = now;
+		boardFetching = true;
+		sync.fetchBoard(fetched -> clientThread.invoke(() -> onBoardFetched(fetched)));
 	}
 
 	boolean isInRaid()

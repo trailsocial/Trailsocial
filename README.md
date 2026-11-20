@@ -16,6 +16,8 @@ A RuneLite plugin for the most optimal gaming gamers
 - Distance walked - counts every tile you walk or run (not teleports) and shows it as miles or kilometres, taking a
   tile as one metre; switch it on or off and pick the unit under **Interface** in the settings (it can also show in
   the Bankstanding box). It also goes to the leaderboard, and `!walked` shows it in chat
+- Levels above heads - everyone else who is on the leaderboard (so uses this plugin) gets their Bankstanding level drawn above their character.
+  It shows at banks and the Grand Exchange by default; switch it off, or show it everywhere, under **Interface**
 - Gnome kill counter, Trailblazer cane held-time tracker
 - Time spent inside vs. outside the Grand Exchange
 - Optional leaderboard sync - rank your Bankstanding XP and stats against the clan on trailsocial.net
