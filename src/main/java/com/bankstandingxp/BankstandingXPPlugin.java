@@ -339,10 +339,15 @@ public class BankstandingXPPlugin extends Plugin
 			.build();
 		clientToolbar.addNavigation(navButton);
 
-		if (client.getGameState() == GameState.LOGGED_IN)
+		// Switching the plugin on from the settings runs this on the Swing thread, but loading reads the inventory,
+		// which RuneLite only allows on the client thread. (The check also skips it if a game tick got there first.)
+		clientThread.invoke(() ->
 		{
-			loadXp();
-		}
+			if (client.getGameState() == GameState.LOGGED_IN && currentAccountHash == -1)
+			{
+				loadXp();
+			}
+		});
 
 		eventsPollTask = executor.scheduleWithFixedDelay(this::pollEvents,
 			EVENTS_POLL_INITIAL_DELAY_SECONDS, EVENTS_POLL_PERIOD_SECONDS, TimeUnit.SECONDS);
