@@ -44,6 +44,7 @@ class BankstandingXPPanel extends PluginPanel
 	private final JLabel bossDeathsValue = new JLabel();
 	private final JLabel gnomesKilledValue = new JLabel();
 	private final JLabel caneHeldValue = new JLabel();
+	private final JLabel snowballsValue = new JLabel();
 	private final JLabel geTimeInValue = new JLabel();
 	private final JLabel geTimeOutValue = new JLabel();
 	private final JLabel distanceValue = new JLabel();
@@ -151,6 +152,7 @@ class BankstandingXPPanel extends PluginPanel
 		statsPanel.add(statRow(bossDeathsValue));
 		statsPanel.add(statRow(gnomesKilledValue));
 		statsPanel.add(statRow(caneHeldValue));
+		statsPanel.add(statRow(snowballsValue));
 		statsPanel.add(statRow(geTimeInValue));
 		statsPanel.add(statRow(geTimeOutValue));
 		statsPanel.add(statRow(distanceValue));
@@ -255,6 +257,11 @@ class BankstandingXPPanel extends PluginPanel
 		caneHeldValue.setText("Cane held for: " + formatDuration(caneHeldSeconds));
 		geTimeInValue.setText("Time in GE: " + formatDuration(secondsInGe));
 		geTimeOutValue.setText("Time outside GE: " + formatDuration(secondsOutsideGe));
+	}
+
+	void updateSnowballs(long snowballs)
+	{
+		snowballsValue.setText("Snowballs: " + String.format("%,d", snowballs));
 	}
 
 	void updateDistance(long tilesWalked, boolean show, DistanceUnit unit)

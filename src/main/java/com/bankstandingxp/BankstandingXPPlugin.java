@@ -255,6 +255,11 @@ public class BankstandingXPPlugin extends Plugin
 	private boolean inClanHall = false;
 	private boolean bankInterfaceOpen = false;
 	private long balloonsPopped = 0;
+	private final SnowballTracker snowballTracker = new SnowballTracker();
+	private long snowballs = 0;
+	// Ticks left during which the on-screen snowball line stays up after the last one gathered.
+	private int snowballShowTicks = 0;
+	private static final int SNOWBALL_SHOW_TICKS = 50;
 	private long gildedChainsPickedUp = 0;
 	private double secondsSpentSitting = 0;
 	private long clanHallWealthPickedUp = 0;
@@ -298,6 +303,9 @@ public class BankstandingXPPlugin extends Plugin
 		inClanHall = false;
 		bankInterfaceOpen = false;
 		balloonsPopped = 0;
+		snowballs = 0;
+		snowballShowTicks = 0;
+		snowballTracker.reset();
 		gildedChainsPickedUp = 0;
 		secondsSpentSitting = 0;
 		clanHallWealthPickedUp = 0;
@@ -777,6 +785,7 @@ public class BankstandingXPPlugin extends Plugin
 			xpDrops.reset();
 			bossEngagement.reset();
 			pendingPenalty = 0;
+			snowballTracker.reset();
 			currentAccountHash = -1;
 			idleTicks = 0;
 			lastLocation = null;
@@ -877,6 +886,7 @@ public class BankstandingXPPlugin extends Plugin
 
 		nearBank = isNearBank(player);
 		fetchBoardForHeads();
+		countSnowballs(equipment);
 
 		// The Grand Exchange is packed with clerks/booths, so players are
 		// expected to wander between them - don't require standing still
@@ -908,10 +918,24 @@ public class BankstandingXPPlugin extends Plugin
 			return;
 		}
 
-		int levelBefore = BankstandingXP.getLevelForXp((long) Math.floor(xp));
+		gainXp(XP_PER_HOUR * (SECONDS_PER_TICK / 3600.0) * xpMultiplier);
 
-		double xpGain = XP_PER_HOUR * (SECONDS_PER_TICK / 3600.0) * xpMultiplier;
-		xp = Math.min(BankstandingXP.MAX_XP, xp + xpGain);
+		setStatus(xp >= BankstandingXP.MAX_XP ? BankstandingStatus.MAX_LEVEL : BankstandingStatus.GAINING_XP);
+
+		if (++saveCounter >= 10)
+		{
+			saveCounter = 0;
+			saveXp();
+		}
+
+		refreshPanel();
+	}
+
+	// Adds Bankstanding xp, with the xp drop and the level-up message that go with it.
+	private void gainXp(double amount)
+	{
+		int levelBefore = BankstandingXP.getLevelForXp((long) Math.floor(xp));
+		xp = Math.min(BankstandingXP.MAX_XP, xp + amount);
 
 		long wholeXp = (long) Math.floor(xp);
 		if (wholeXp > lastWholeXp)
@@ -925,21 +949,63 @@ public class BankstandingXPPlugin extends Plugin
 		{
 			announceLevelUp(levelAfter);
 		}
+	}
 
-		setStatus(xp >= BankstandingXP.MAX_XP ? BankstandingStatus.MAX_LEVEL : BankstandingStatus.GAINING_XP);
-
-		if (++saveCounter >= 10)
+	// Once a tick: each snowball gathered from the snow adds one to the counter and is worth 1 xp (no multiplier).
+	private void countSnowballs(ItemContainer equipment)
+	{
+		if (snowballShowTicks > 0)
 		{
-			saveCounter = 0;
-			saveXp();
+			snowballShowTicks--;
 		}
-
+		ItemContainer inventory = client.getItemContainer(InventoryID.INV);
+		if (currentAccountHash == -1 || inventory == null)
+		{
+			return;
+		}
+		long gained = snowballTracker.update(snowballsIn(inventory) + snowballsIn(equipment), bankInterfaceOpen);
+		if (gained <= 0)
+		{
+			return;
+		}
+		snowballs += gained;
+		snowballShowTicks = SNOWBALL_SHOW_TICKS;
+		gainXp(gained);
+		saveXp();
 		refreshPanel();
+	}
+
+	// Matched by name, because each year's event has had its own snowball item.
+	private long snowballsIn(ItemContainer container)
+	{
+		long total = 0;
+		if (container != null)
+		{
+			for (Item item : container.getItems())
+			{
+				if (item.getId() > 0 && SnowballTracker.ITEM_NAME.equalsIgnoreCase(itemManager.getItemComposition(item.getId()).getName()))
+				{
+					total += item.getQuantity();
+				}
+			}
+		}
+		return total;
+	}
+
+	long getSnowballs()
+	{
+		return snowballs;
+	}
+
+	boolean isGatheringSnowballs()
+	{
+		return snowballShowTicks > 0;
 	}
 
 	@Subscribe
 	public void onMenuOptionClicked(MenuOptionClicked event)
 	{
+		snowballTracker.onClick(event.getMenuAction(), event.getMenuOption(), Text.removeTags(event.getMenuTarget()));
 		if (inClanHall && "Burst".equals(event.getMenuOption()))
 		{
 			balloonsPopped++;
@@ -1308,12 +1374,14 @@ public class BankstandingXPPlugin extends Plugin
 		long displaySecondsOutsideGe = (long) Math.floor(secondsOutsideGe);
 		List<TrailSocialEvent> displayEvents = recentEvents;
 		long displayTiles = tilesWalked;
+		long displaySnowballs = snowballs;
 		double displayBonus = XpScaling.bonus(caneHeldSeconds);
 		boolean displayShowBonus = config.showXpBonus();
 		boolean displayDistance = config.showDistance();
 		DistanceUnit displayUnit = config.distanceUnit();
 		SwingUtilities.invokeLater(() -> {
 			panel.updateDistance(displayTiles, displayDistance, displayUnit);
+			panel.updateSnowballs(displaySnowballs);
 			panel.updateXpBonus(displayBonus, displayShowBonus);
 			panel.update(displayXp, displayStatus);
 			panel.updateStats(displayBankstandingSeconds, displayClanHallWealth, displayBalloonsPopped,
@@ -1476,6 +1544,8 @@ public class BankstandingXPPlugin extends Plugin
 		lastWholeXp = (long) Math.floor(xp);
 
 		balloonsPopped = parseLongConfig(accountKey("chBalloons", currentAccountHash));
+		snowballs = parseLongConfig(accountKey("snowballs", currentAccountHash));
+		snowballTracker.reset();
 		gildedChainsPickedUp = parseLongConfig(accountKey("chChains", currentAccountHash));
 		secondsSpentSitting = parseDoubleConfig(accountKey("chSitting", currentAccountHash));
 		clanHallWealthPickedUp = parseLongConfig(accountKey("chWealth", currentAccountHash));
@@ -1548,6 +1618,7 @@ public class BankstandingXPPlugin extends Plugin
 		}
 		configManager.setConfiguration(BankstandingXPConfig.GROUP, accountKey("xp", currentAccountHash), Double.toString(xp));
 		configManager.setConfiguration(BankstandingXPConfig.GROUP, accountKey("chBalloons", currentAccountHash), Long.toString(balloonsPopped));
+		configManager.setConfiguration(BankstandingXPConfig.GROUP, accountKey("snowballs", currentAccountHash), Long.toString(snowballs));
 		configManager.setConfiguration(BankstandingXPConfig.GROUP, accountKey("chChains", currentAccountHash), Long.toString(gildedChainsPickedUp));
 		configManager.setConfiguration(BankstandingXPConfig.GROUP, accountKey("chSitting", currentAccountHash), Double.toString(secondsSpentSitting));
 		configManager.setConfiguration(BankstandingXPConfig.GROUP, accountKey("chWealth", currentAccountHash), Long.toString(clanHallWealthPickedUp));

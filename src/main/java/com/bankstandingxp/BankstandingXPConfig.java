@@ -177,6 +177,30 @@ public interface BankstandingXPConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "bsSnowballs",
+		name = "Bankstanding: snowballs",
+		description = "Show your snowball count in the Bankstanding box while you are gathering them",
+		section = interfaceSection,
+		position = 48
+	)
+	default boolean bsSnowballs()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "bsSnowballsAlways",
+		name = "Bankstanding: snowballs: always show",
+		description = "Keep this stat on screen all the time, not just in its usual situation",
+		section = interfaceSection,
+		position = 49
+	)
+	default boolean bsSnowballsAlways()
+	{
+		return false;
+	}
+
+	@ConfigItem(
 		keyName = "bsLevel",
 		name = "Bankstanding: level",
 		description = "Show your Bankstanding level",

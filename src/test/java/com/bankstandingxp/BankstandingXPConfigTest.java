@@ -42,7 +42,7 @@ public class BankstandingXPConfigTest
 			String statKey = item.keyName().substring(0, item.keyName().length() - "Always".length());
 			assertTrue(statKey + " should be a stat switch", BankstandingXPConfig.class.getMethod(statKey).getAnnotation(ConfigItem.class) != null);
 		}
-		assertEquals("one for each of the 14 stat lines", 14, stats);
+		assertEquals("one for each of the 15 stat lines", 15, stats);
 	}
 
 	@Test

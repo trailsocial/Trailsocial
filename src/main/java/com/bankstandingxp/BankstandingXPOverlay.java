@@ -95,6 +95,12 @@ public class BankstandingXPOverlay extends OverlayPanel
 				.left("Walked:").right(Distance.formatShort(plugin.getTilesWalked(), config.distanceUnit())).build());
 			lines++;
 		}
+		if (config.bsSnowballs() && (plugin.isGatheringSnowballs() || config.bsSnowballsAlways()))
+		{
+			panelComponent.getChildren().add(LineComponent.builder()
+				.left("Snowballs:").right(String.format("%,d", plugin.getSnowballs())).build());
+			lines++;
+		}
 		if (config.bsProgressBar() && (near || config.bsProgressBarAlways()))
 		{
 			ProgressBarComponent progressBar = new ProgressBarComponent();

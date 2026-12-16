@@ -18,6 +18,8 @@ A RuneLite plugin for the most optimal gaming gamers
   the Bankstanding box). It also goes to the leaderboard, and `!walked` shows it in chat
 - Levels above heads - everyone else who is on the leaderboard (so uses this plugin) gets their Bankstanding level drawn above their character.
   It shows at banks and the Grand Exchange by default; switch it off, or show it everywhere, under **Interface**
+- Snowball counter - every snowball you take from a Snow pile is counted and is worth 1 Bankstanding XP (bank
+  withdrawals, trades and picking dropped ones back up do not count)
 - Gnome kill counter, Trailblazer cane held-time tracker
 - Time spent inside vs. outside the Grand Exchange
 - Optional leaderboard sync - rank your Bankstanding XP and stats against the clan on trailsocial.net
