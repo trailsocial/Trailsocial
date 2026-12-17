@@ -39,7 +39,7 @@ The plugin can send your Bankstanding XP and stats to the leaderboard at
 While a code is set, the plugin sends this to `https://trailsocial.net/.netlify/functions/bankstanding` about every
 5 minutes and when you log out: the link code, your in-game name, your Bankstanding XP, and the stats shown in the
 plugin's sidebar (bankstanding time, Clan Hall wealth/balloons/chains/sitting time, deaths, gnomes killed,
-cane held time, time in and out of the Grand Exchange, distance walked). It sends no account hash, no other game data, and no
+cane held time, time in and out of the Grand Exchange, distance walked, snowballs gathered). It sends no account hash, no other game data, and no
 inventory, bank or chat contents. Clear the code to stop; you can also revoke it from your profile.
 
 Moving to a new computer or reinstalling RuneLite? Paste the same link code there. The site recognises that the

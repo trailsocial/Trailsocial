@@ -534,7 +534,8 @@ public class BankstandingXPPlugin extends Plugin
 			(long) Math.floor(caneHeldSeconds),
 			(long) Math.floor(secondsInGe),
 			(long) Math.floor(secondsOutsideGe),
-			tilesWalked);
+			tilesWalked,
+			snowballs);
 	}
 
 	private void onLeaderboardResult(LeaderboardSync.Result result, String name)
@@ -609,6 +610,7 @@ public class BankstandingXPPlugin extends Plugin
 		{
 			tilesWalked = merged.tilesWalked;
 		}
+		snowballs = merged.snowballs;
 
 		saveXp();
 		refreshPanel();

@@ -59,6 +59,7 @@ final class LeaderboardSync
 		final long geSecondsIn;
 		final long geSecondsOut;
 		final long tilesWalked;
+		final long snowballs;
 
 		/** Without the distance walked (tiles walked reads as 0). */
 		Snapshot(String name, long xp, long bankstandingSeconds, long clanHallWealth, long balloons, long gildedChains,
@@ -71,6 +72,14 @@ final class LeaderboardSync
 		Snapshot(String name, long xp, long bankstandingSeconds, long clanHallWealth, long balloons, long gildedChains,
 			long sittingSeconds, long bossDeaths, long gnomesKilled, long caneHeldSeconds, long geSecondsIn, long geSecondsOut,
 			long tilesWalked)
+		{
+			this(name, xp, bankstandingSeconds, clanHallWealth, balloons, gildedChains, sittingSeconds, bossDeaths,
+				gnomesKilled, caneHeldSeconds, geSecondsIn, geSecondsOut, tilesWalked, 0);
+		}
+
+		Snapshot(String name, long xp, long bankstandingSeconds, long clanHallWealth, long balloons, long gildedChains,
+			long sittingSeconds, long bossDeaths, long gnomesKilled, long caneHeldSeconds, long geSecondsIn, long geSecondsOut,
+			long tilesWalked, long snowballs)
 		{
 			this.name = name;
 			this.xp = xp;
@@ -85,6 +94,7 @@ final class LeaderboardSync
 			this.geSecondsIn = geSecondsIn;
 			this.geSecondsOut = geSecondsOut;
 			this.tilesWalked = tilesWalked;
+			this.snowballs = snowballs;
 		}
 
 		/** Every field is the larger of the two, so restoring from the site can never lose local progress. */
@@ -102,7 +112,8 @@ final class LeaderboardSync
 				Math.max(caneHeldSeconds, saved.caneHeldSeconds),
 				Math.max(geSecondsIn, saved.geSecondsIn),
 				Math.max(geSecondsOut, saved.geSecondsOut),
-				Math.max(tilesWalked, saved.tilesWalked));
+				Math.max(tilesWalked, saved.tilesWalked),
+				Math.max(snowballs, saved.snowballs));
 		}
 
 		/** True if every field of this snapshot is already at least what {@code other} has. */
@@ -113,7 +124,8 @@ final class LeaderboardSync
 				&& gildedChains >= other.gildedChains && sittingSeconds >= other.sittingSeconds
 				&& bossDeaths >= other.bossDeaths && gnomesKilled >= other.gnomesKilled
 				&& caneHeldSeconds >= other.caneHeldSeconds && geSecondsIn >= other.geSecondsIn
-				&& geSecondsOut >= other.geSecondsOut && tilesWalked >= other.tilesWalked;
+				&& geSecondsOut >= other.geSecondsOut && tilesWalked >= other.tilesWalked
+				&& snowballs >= other.snowballs;
 		}
 
 		/** A brand-new account with nothing recorded yet is not worth a leaderboard row. */
@@ -121,7 +133,8 @@ final class LeaderboardSync
 		{
 			return xp > 0 || bankstandingSeconds > 0 || clanHallWealth > 0 || balloons > 0 || gildedChains > 0
 				|| sittingSeconds > 0 || bossDeaths > 0 || gnomesKilled > 0 || caneHeldSeconds > 0
-				|| geSecondsIn > 0 || geSecondsOut > 0 || tilesWalked > 0;
+				|| geSecondsIn > 0 || geSecondsOut > 0 || tilesWalked > 0
+				|| snowballs > 0;
 		}
 	}
 
@@ -216,6 +229,7 @@ final class LeaderboardSync
 		stats.addProperty("geSecondsIn", s.geSecondsIn);
 		stats.addProperty("geSecondsOut", s.geSecondsOut);
 		stats.addProperty("tilesWalked", s.tilesWalked);
+		stats.addProperty("snowballs", s.snowballs);
 
 		JsonObject payload = new JsonObject();
 		payload.addProperty("v", PROTOCOL_VERSION);
@@ -364,7 +378,7 @@ final class LeaderboardSync
 					longOr(stats, "bankstandingSeconds"), longOr(stats, "clanHallWealth"), longOr(stats, "balloons"),
 					longOr(stats, "gildedChains"), longOr(stats, "sittingSeconds"), longOr(stats, "bossDeaths"),
 					longOr(stats, "gnomesKilled"), longOr(stats, "caneHeldSeconds"), longOr(stats, "geSecondsIn"),
-					longOr(stats, "geSecondsOut"), longOr(stats, "tilesWalked"))));
+					longOr(stats, "geSecondsOut"), longOr(stats, "tilesWalked"), longOr(stats, "snowballs"))));
 		}
 		return new Board(rows, rows.size());
 	}
@@ -467,7 +481,8 @@ final class LeaderboardSync
 			longOr(stats, "caneHeldSeconds"),
 			longOr(stats, "geSecondsIn"),
 			longOr(stats, "geSecondsOut"),
-			longOr(stats, "tilesWalked"));
+			longOr(stats, "tilesWalked"),
+			longOr(stats, "snowballs"));
 	}
 
 	/** A number from the site, never negative and never absurd; anything unreadable counts as 0. */

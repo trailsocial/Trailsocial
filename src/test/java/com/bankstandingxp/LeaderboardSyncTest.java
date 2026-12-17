@@ -46,7 +46,7 @@ public class LeaderboardSyncTest
 		assertEquals(999L, stats.get("geSecondsIn").getAsLong());
 		assertEquals(1010L, stats.get("geSecondsOut").getAsLong());
 		assertEquals(0L, stats.get("tilesWalked").getAsLong());
-		assertEquals("every stat the server knows about, and nothing else", 11, stats.size());
+		assertEquals("every stat the server knows about, and nothing else", 12, stats.size());
 	}
 
 	@Test
@@ -221,6 +221,28 @@ public class LeaderboardSyncTest
 		assertEquals("a restore never lowers it", 5000L, walked.mergedWith(fresh).tilesWalked);
 		assertFalse("one field behind is enough", fresh.covers(walked));
 		assertTrue(walked.covers(fresh));
+	}
+
+	@Test
+	public void snowballsAreSentRestoredAndCountedAsProgress()
+	{
+		LeaderboardSync.Snapshot gathered = new LeaderboardSync.Snapshot("A", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 250);
+		JsonObject stats = GSON.fromJson(LeaderboardSync.buildPayload("tsb_code", gathered), JsonObject.class)
+			.getAsJsonObject("payload").getAsJsonObject("stats");
+		assertEquals(250L, stats.get("snowballs").getAsLong());
+		assertTrue(gathered.hasProgress());
+
+		LeaderboardSync.Snapshot fresh = new LeaderboardSync.Snapshot("A", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+		assertEquals(250L, fresh.mergedWith(gathered).snowballs);
+		assertEquals("a restore never lowers it", 250L, gathered.mergedWith(fresh).snowballs);
+		assertFalse("one field behind is enough", fresh.covers(gathered));
+
+		LeaderboardSync.Result restored = LeaderboardSync.parseResponse(GSON, 200,
+			"{\"ok\":true,\"behind\":true,\"name\":\"A\",\"restore\":{\"xp\":9,\"stats\":{\"snowballs\":250}}}");
+		assertEquals(250L, restored.restore.snowballs);
+		LeaderboardSync.Board board = LeaderboardSync.parseBoard(GSON,
+			"{\"ok\":true,\"entries\":[{\"name\":\"A\",\"stats\":{\"snowballs\":250}}]}");
+		assertEquals(250L, board.find("a").stats.snowballs);
 	}
 
 	private static final String BOARD_BODY = "{\"ok\":true,\"generatedAt\":1,\"mine\":[],\"entries\":["
