@@ -169,6 +169,9 @@ public class BankstandingXPPlugin extends Plugin
 	private BankstandingHeadOverlay headOverlay;
 
 	@Inject
+	private LeaderboardOverlay leaderboardOverlay;
+
+	@Inject
 	private BankstandingXPConfig config;
 
 	@Inject
@@ -333,6 +336,7 @@ public class BankstandingXPPlugin extends Plugin
 		overlayManager.add(bossRaidOverlay);
 		overlayManager.add(eventSplashOverlay);
 		overlayManager.add(headOverlay);
+		overlayManager.add(leaderboardOverlay);
 
 		BufferedImage logoImage = ImageUtil.loadImageResource(getClass(), "logo.png");
 		panel = new BankstandingXPPanel(config, logoImage, BANK_RADIUS, IDLE_THRESHOLD_SECONDS, this::onOverlayToggle, this::resetXp);
@@ -401,6 +405,7 @@ public class BankstandingXPPlugin extends Plugin
 		overlayManager.remove(bossRaidOverlay);
 		overlayManager.remove(eventSplashOverlay);
 		overlayManager.remove(headOverlay);
+		overlayManager.remove(leaderboardOverlay);
 		clientToolbar.removeNavigation(navButton);
 		panel = null;
 		navButton = null;
@@ -887,7 +892,7 @@ public class BankstandingXPPlugin extends Plugin
 		double xpMultiplier = XpScaling.multiplier(baseMultiplier, caneHeldSeconds + heldBonusSeconds);
 
 		nearBank = isNearBank(player);
-		fetchBoardForHeads();
+		fetchBoardForOverlays();
 		countSnowballs(equipment);
 
 		// The Grand Exchange is packed with clerks/booths, so players are
@@ -1462,11 +1467,29 @@ public class BankstandingXPPlugin extends Plugin
 		return row == null ? -1 : row.level;
 	}
 
-	// Client thread, every tick: keep the public board fresh (at most once a minute) while levels are being shown.
-	private void fetchBoardForHeads()
+	// The on-screen leaderboard: whether to draw it right now (switched on, and logged in).
+	boolean showLeaderboardBoxNow()
+	{
+		return config.showLeaderboardBox() && client.getGameState() == GameState.LOGGED_IN;
+	}
+
+	/** The public leaderboard as last downloaded, or null if it hasn't been yet. */
+	LeaderboardSync.Board getBoard()
+	{
+		return boardCache;
+	}
+
+	/** The in-game name of the logged-in account, or null while logged out. */
+	String getPlayerName()
+	{
+		return rsn;
+	}
+
+	// Client thread, every tick: keep the public board fresh (at most once a minute) while levels or the leaderboard box are shown.
+	private void fetchBoardForOverlays()
 	{
 		LeaderboardSync sync = leaderboard;
-		if (sync == null || boardFetching || !showHeadLevelsNow())
+		if (sync == null || boardFetching || !(showHeadLevelsNow() || showLeaderboardBoxNow()))
 		{
 			return;
 		}

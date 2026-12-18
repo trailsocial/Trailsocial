@@ -141,6 +141,43 @@ public interface BankstandingXPConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "showLeaderboardBox",
+		name = "Leaderboard box",
+		description = "Show the TrailSocial leaderboard on screen for the category chosen below. It is refreshed from trailsocial.net about once a minute",
+		section = interfaceSection,
+		position = 50
+	)
+	default boolean showLeaderboardBox()
+	{
+		return false;
+	}
+
+	@ConfigItem(
+		keyName = "leaderboardCategory",
+		name = "Leaderboard box: category",
+		description = "What the on-screen leaderboard ranks players by",
+		section = interfaceSection,
+		position = 51
+	)
+	default LeaderboardCategory leaderboardCategory()
+	{
+		return LeaderboardCategory.XP;
+	}
+
+	@Range(min = 3, max = 15)
+	@ConfigItem(
+		keyName = "leaderboardRows",
+		name = "Leaderboard box: players",
+		description = "How many players the on-screen leaderboard lists. Your own place is added underneath if you are further down",
+		section = interfaceSection,
+		position = 52
+	)
+	default int leaderboardRows()
+	{
+		return 5;
+	}
+
+	@ConfigItem(
 		keyName = "distanceUnit",
 		name = "Distance unit",
 		description = "Show the distance walked in miles or kilometres",

@@ -66,6 +66,28 @@ public class BankstandingXPConfigTest
 	}
 
 	@Test
+	public void theLeaderboardBoxIsOffByDefaultAndRanksXpFiveDeep()
+	{
+		assertFalse(config.showLeaderboardBox());
+		assertEquals(LeaderboardCategory.XP, config.leaderboardCategory());
+		assertEquals(5, config.leaderboardRows());
+		for (String key : new String[] {"showLeaderboardBox", "leaderboardCategory", "leaderboardRows"})
+		{
+			boolean found = false;
+			for (Method method : BankstandingXPConfig.class.getDeclaredMethods())
+			{
+				ConfigItem item = method.getAnnotation(ConfigItem.class);
+				if (item != null && item.keyName().equals(key))
+				{
+					found = true;
+					assertEquals(key, "interface", item.section());
+				}
+			}
+			assertTrue(key + " exists", found);
+		}
+	}
+
+	@Test
 	public void theCaneBonusShowsInTheSidebarByDefault()
 	{
 		assertTrue(config.showXpBonus());

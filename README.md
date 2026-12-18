@@ -18,6 +18,8 @@ A RuneLite plugin for the most optimal gaming gamers
   the Bankstanding box). It also goes to the leaderboard, and `!walked` shows it in chat
 - Levels above heads - everyone else who is on the leaderboard (so uses this plugin) gets their Bankstanding level drawn above their character.
   It shows at banks and the Grand Exchange by default; switch it off, or show it everywhere, under **Interface**
+- Leaderboard box - an optional on-screen top list from the leaderboard for a category you pick (XP, time, wealth, snowballs and so on),
+  with your own place added underneath. Off by default; switch it on under **Interface** (no link code needed)
 - Snowball counter - every snowball you take from a Snow pile is counted and is worth 1 Bankstanding XP (bank
   withdrawals, trades and picking dropped ones back up do not count)
 - Gnome kill counter, Trailblazer cane held-time tracker
